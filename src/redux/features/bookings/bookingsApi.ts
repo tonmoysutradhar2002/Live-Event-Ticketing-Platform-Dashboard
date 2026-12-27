@@ -55,6 +55,21 @@ const bookingsApi = apiSlice.injectEndpoints({
     getBooking: builder.query<{ booking: Booking; serverTime: string }, string>({
       query: (bookingId) => `/bookings/${encodeURIComponent(bookingId)}`,
       transformResponse: getAttributes<{ booking: Booking; serverTime: string }>,
+      providesTags: ["Booking"],
+    }),
+    getBookings: builder.query<Booking[], void>({
+      query: () => "/bookings",
+      transformResponse: (response: ApiResponse<{ bookings: Booking[] }>) => getAttributes(response).bookings,
+      providesTags: ["Booking"],
+    }),
+    cancelSeats: builder.mutation<unknown, { bookingId: string; seatIds: string[] }>({
+      query: ({ bookingId, seatIds }) => ({
+        url: `/bookings/${encodeURIComponent(bookingId)}/cancel`,
+        method: "POST",
+        body: { seatIds },
+      }),
+      // Also after an error, because the seats may be cancelled already in another tab
+      invalidatesTags: ["Booking"],
     }),
     startPayment: builder.mutation<Payment, string>({
       query: (bookingId) => ({ url: `/bookings/${encodeURIComponent(bookingId)}/payments`, method: "POST" }),
@@ -63,4 +78,10 @@ const bookingsApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useCreateHoldMutation, useGetBookingQuery, useStartPaymentMutation } = bookingsApi;
+export const {
+  useCreateHoldMutation,
+  useGetBookingQuery,
+  useGetBookingsQuery,
+  useStartPaymentMutation,
+  useCancelSeatsMutation,
+} = bookingsApi;

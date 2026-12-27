@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import BookingStatus from "@/Components/Booking/BookingStatus";
+import CancelSeats from "@/Components/Booking/CancelSeats";
 import Checkout from "@/Components/Booking/Checkout";
 import PriceBreakdown from "@/Components/Booking/PriceBreakdown";
 import SeatList from "@/Components/Booking/SeatList";
@@ -19,9 +21,9 @@ const isWaiting = ({ status, seats, payments }: Booking) =>
   (status === "EXPIRED" && payments[0]?.status === "PENDING") ||
   (status === "PAID" && seats.some((seat) => !seat.ticketCode && !seat.refund));
 
-type BookingDetailsProps = { booking: Booking; serverTime: string; receivedAt: number };
+type BookingDetailsProps = { booking: Booking; serverTime: string; receivedAt: number; isUpdating: boolean; onUpdate: () => void };
 
-const BookingDetails = ({ booking, serverTime, receivedAt }: BookingDetailsProps) => {
+const BookingDetails = ({ booking, serverTime, receivedAt, isUpdating, onUpdate }: BookingDetailsProps) => {
   const secondsLeft = useSecondsLeft(booking.expiresAt, serverTime, receivedAt);
   // At zero the hold is over, also when the next answer of the server is not here yet
   const status = booking.status === "HELD" && secondsLeft === 0 ? "EXPIRED" : booking.status;
@@ -29,6 +31,9 @@ const BookingDetails = ({ booking, serverTime, receivedAt }: BookingDetailsProps
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
+      <Link href="/bookings" className="text-blue-800 underline">
+        My bookings
+      </Link>
       <div>
         <h1 className="text-2xl font-bold">{booking.event.name}</h1>
         <p>{formatDateTime(booking.event.startsAt)}</p>
@@ -37,6 +42,7 @@ const BookingDetails = ({ booking, serverTime, receivedAt }: BookingDetailsProps
       {status === "HELD" && <Checkout booking={booking} secondsLeft={secondsLeft} />}
       <SeatList booking={current} />
       <PriceBreakdown price={booking.price} coupon={booking.coupon} />
+      {status === "PAID" && <CancelSeats booking={booking} isUpdating={isUpdating} onOpen={onUpdate} />}
     </div>
   );
 };
@@ -58,7 +64,13 @@ export default function BookingPage() {
     <div className="space-y-4">
       {error && <LoadError error={error} isRetrying={isFetching} onRetry={refetch} />}
       {data && fulfilledTimeStamp && (
-        <BookingDetails booking={data.booking} serverTime={data.serverTime} receivedAt={fulfilledTimeStamp} />
+        <BookingDetails
+          booking={data.booking}
+          serverTime={data.serverTime}
+          receivedAt={fulfilledTimeStamp}
+          isUpdating={isFetching}
+          onUpdate={refetch}
+        />
       )}
       {!data && !error && <Loading item={3} line={3} />}
     </div>

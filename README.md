@@ -29,7 +29,7 @@ npm run dev                   # http://localhost:3333
 | `src/app/(auth)`     | Login, sign up, password reset  |
 | `src/app/(main)`     | The pages with header and footer |
 | `src/Components`     | Shared components               |
-| `src/hooks`          | The live seat map               |
+| `src/hooks`          | Live seat map, hold, countdown  |
 | `src/redux/features` | The API calls, one file per topic |
 
 ## Sign-in
@@ -49,6 +49,8 @@ the same site for both apps.
 - The countdown uses the time of the server, not the clock of the computer, and is still right after a refresh.
 - The booking page asks the backend every 2 seconds until the payment and the tickets are confirmed. Coming back from the
   payment page does not mean that the booking is paid; only the backend decides that.
+- "Cancel seats" shows the refund of every seat before the customer confirms. The amounts are loaded again when the form
+  opens, because the refund gets smaller as the event comes closer. The backend calculates the final refund.
 
 ## Live seat map
 

@@ -18,6 +18,11 @@ const SeatList = ({ booking }: { booking: Booking }) => (
               {seat.ticketCode ? `Ticket: ${seat.ticketCode}` : "Your ticket is being made..."}
             </p>
           )}
+          {seat.refund && (
+            <p className="text-sm text-gray-700">
+              Cancelled. Refund: {formatMoney(seat.refund.amount, 2)} ({seat.refund.percentBps / 100}%)
+            </p>
+          )}
         </li>
       ))}
     </ul>

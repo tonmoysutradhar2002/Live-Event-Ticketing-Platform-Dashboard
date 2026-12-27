@@ -73,5 +73,6 @@ const baseQueryWithRefresh: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQu
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithRefresh,
+  tagTypes: ["Booking"],
   endpoints: () => ({}),
 });
