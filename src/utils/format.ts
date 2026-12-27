@@ -1,7 +1,7 @@
 // The backend sends money in poisha (1 BDT = 100 poisha)
-export const formatMoney = (poisha: number) =>
-  `BDT ${(poisha / 100).toLocaleString("en-US", {
-    minimumFractionDigits: poisha % 100 === 0 ? 0 : 2,
+export const formatMoney = (poisha: number, minDecimals = 0) =>
+  `${poisha < 0 ? "-" : ""}BDT ${(Math.abs(poisha) / 100).toLocaleString("en-US", {
+    minimumFractionDigits: poisha % 100 === 0 ? minDecimals : 2,
     maximumFractionDigits: 2,
   })}`;
 

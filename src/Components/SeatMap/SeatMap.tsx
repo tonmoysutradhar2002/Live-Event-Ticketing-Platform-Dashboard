@@ -71,12 +71,12 @@ const SeatMap = ({ sections, selectedIds, onToggle }: SeatMapProps) => {
                         id={seatElementId(seat.id)}
                         type="button"
                         tabIndex={seat.id === focusedId ? 0 : -1}
-                        aria-label={`Seat ${row.label}${seat.number}, ${text}`}
+                        aria-label={`Seat ${row.label}-${seat.number}, ${text}`}
                         aria-pressed={isSelected}
                         aria-disabled={!canToggle}
                         onFocus={() => setFocusedId(seat.id)}
                         onClick={() => canToggle && onToggle(seat)}
-                        className={`flex size-7 shrink-0 scroll-mb-48 items-center justify-center rounded border text-xs font-semibold md:size-9 md:text-sm ${style} ${canToggle ? "" : "cursor-not-allowed"}`}
+                        className={`flex size-7 shrink-0 scroll-mb-72 lg:scroll-mb-4 items-center justify-center rounded border text-xs font-semibold md:size-9 md:text-sm ${style} ${canToggle ? "" : "cursor-not-allowed"}`}
                       >
                         {Icon ? <Icon aria-hidden /> : seat.number}
                       </button>
