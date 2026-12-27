@@ -30,3 +30,13 @@ npm run dev                   # http://localhost:3333
 | `src/app/(main)`     | The pages with header and footer |
 | `src/Components`     | Shared components               |
 | `src/redux/features` | The API calls, one file per topic |
+
+## Sign-in
+
+The backend uses JWT, because the web app and the API are on different origins and the WebSocket needs the same login.
+The access token and the refresh token are kept in `localStorage`. When the access token has expired, the app gets a new
+one with the refresh token and repeats the request.
+
+The trade-off: a script that is injected into the page could read the tokens. React escapes all text and the app loads no
+scripts from other sites, which lowers that risk. An `httpOnly` cookie would be safer, but needs CSRF protection and
+the same site for both apps.

@@ -1,4 +1,5 @@
 import { apiSlice } from "../../api/apiSlice";
+import { getAttributes, type ApiResponse, type Tokens } from "../../api/types";
 
 export type Role = "customer" | "organizer";
 
@@ -9,22 +10,23 @@ export type User = {
   role: Role;
 };
 
-type Token = { token: string; expires: string };
-export type Tokens = { access: Token; refresh: Token };
-
-// Every answer of the backend has this shape
-export type ApiResponse<T> = { code: number; message: string; data: { attributes: T } };
-
 type Session = { user: User; tokens: Tokens };
-
-const getAttributes = <T>(response: ApiResponse<T>) => response.data.attributes;
+type SignUpBody = {
+  firstName: string;
+  lastName?: string;
+  fullName: string;
+  email: string;
+  password: string;
+  role: Role;
+};
 
 const authApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    signUp: builder.mutation<
-      unknown,
-      { firstName: string; lastName?: string; email: string; password: string; role: Role }
-    >({
+    getProfile: builder.query<User, void>({
+      query: () => "/users/self/in",
+      transformResponse: (response: ApiResponse<{ user: User }>) => getAttributes(response).user,
+    }),
+    signUp: builder.mutation<unknown, SignUpBody>({
       query: (body) => ({ url: "/auth/register", method: "POST", body }),
     }),
     verifyEmail: builder.mutation<Session, { email: string; code: string }>({
@@ -48,6 +50,7 @@ const authApi = apiSlice.injectEndpoints({
 });
 
 export const {
+  useGetProfileQuery,
   useSignUpMutation,
   useVerifyEmailMutation,
   useLoginMutation,

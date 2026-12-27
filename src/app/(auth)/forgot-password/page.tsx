@@ -1,26 +1,41 @@
-import Logo from "@/Components/Common/Logo";
-import Link from 'next/link';
+"use client";
+import type { FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Alert from "@/Components/Form/Alert";
+import SubmitButton from "@/Components/Form/SubmitButton";
+import TextField from "@/Components/Form/TextField";
+import { useForgotPasswordMutation } from "@/redux/features/auth/authApi";
+import { getErrorMessage } from "@/utils/errors";
+import { getField } from "@/utils/forms";
 
-const Page = () => {
-    return (
-        <div className='h-screen bg-gradient-to-b  from-[#f9f5ff] to-[#b6a7ca] '>
-            <div className="pt-10 text-center text-brand md:pl-10 md:text-left"><Logo /></div>
-            <div className='flex justify-center mt-20'>
-                <div className='min-w-80'>
-                    <h2 className='text-3xl font-medium text-center'>Forgot Password?</h2>
-                    <p className='text-center mt-5 text-gray-600'>Please enter your email address <br /> to reset
-                        your password.</p>
-                    <div className='mt-5'>
-                        <label className='font-semibold' htmlFor="email">Email</label>
-                        <input placeholder='Enter your email' className='mt-2 w-full p-2 border border-green-400 rounded-md focus:outline-0 ring-0 bg-white' type="email" name="email" id="email" />
-                    </div>
-                    <Link href={'/verify-otp'} className='mt-5 block'>
-                        <button className='cursor-pointer w-full p-2 bg-green-400 font-semibold text-white rounded-md'>Send OTP</button>
-                    </Link>
-                </div>
-            </div>
-        </div >
-    );
+export default function ForgotPasswordPage() {
+  const router = useRouter();
+  const [forgotPassword, { isLoading, error }] = useForgotPasswordMutation();
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const email = getField(event.currentTarget, "email");
+    const result = await forgotPassword({ email });
+    if (!result.error) {
+      router.push(`/verify-otp?reset=1&email=${encodeURIComponent(email)}`);
+    }
+  };
+
+  return (
+    <>
+      <h1 className="text-center text-3xl font-semibold">Forgot password?</h1>
+      <p className="text-center text-gray-700">Enter your email and we send you a code.</p>
+      {error && <Alert>{getErrorMessage(error)}</Alert>}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <TextField label="Email" name="email" type="email" autoComplete="email" />
+        <SubmitButton label="Send code" isLoading={isLoading} />
+      </form>
+      <p className="text-center">
+        <Link href="/login" className="text-blue-800 underline">
+          Back to log in
+        </Link>
+      </p>
+    </>
+  );
 }
-
-export default Page;

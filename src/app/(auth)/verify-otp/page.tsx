@@ -1,45 +1,63 @@
-'use client'
-import Logo from "@/Components/Common/Logo";
-import Link from 'next/link';
-import { useState } from 'react';
-import OTPInput from 'react-otp-input';
+"use client";
+import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import OTPInput from "react-otp-input";
+import Alert from "@/Components/Form/Alert";
+import SubmitButton from "@/Components/Form/SubmitButton";
+import { useVerifyEmailMutation } from "@/redux/features/auth/authApi";
+import { getErrorMessage } from "@/utils/errors";
+import { saveSession } from "@/utils/session";
 
-const Page = () => {
+const CODE_LENGTH = 6;
 
-    const [otp, setOtp] = useState('');
+// Used after the sign up, and with ?reset=1 before a new password
+export default function VerifyOtpPage() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const email = params.get("email") ?? "";
+  const isReset = params.get("reset") !== null;
+  const [code, setCode] = useState("");
+  const [verifyEmail, { isLoading, error }] = useVerifyEmailMutation();
 
-    return (
-        <div className='h-screen bg-gradient-to-b  from-[#f9f5ff] to-[#b6a7ca] '>
-            <div className="pt-10 text-center text-brand md:pl-10 md:text-left"><Logo /></div>
-            <div className='flex justify-center mt-20'>
-                <div className='min-w-80'>
-                    <h2 className='text-3xl font-medium text-center'>Verify OTP</h2>
-                    <p className='text-center mt-5 text-gray-600'>Please Enter the OTP sented to your email . </p>
-                    <div className='mt-5'>
-                        <label className='font-semibold' htmlFor="email">Enter OTP </label>
-                        <OTPInput
-                            value={otp}
-                            onChange={setOtp}
-                            numInputs={6}
-                            containerStyle={{ justifyContent: 'space-between' }}
-                            renderInput={(props) => (
-                                <input
-                                    {...props} // Spread props from OTPInput (like value, onChange, etc.)
-                                    className="!border bg-gray-200 border-green-400 rounded-md px-2 py-1" // Custom styles for the input
-                                    style={{ width: '50px', height: '50px', textAlign: 'center' }} // Optional: adjust input size if needed
-                                />
-                            )}
-                        />
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const { data } = await verifyEmail({ email, code });
+    if (!data) {
+      return;
+    }
+    if (isReset) {
+      router.push(`/update-password?email=${encodeURIComponent(email)}`);
+    } else {
+      saveSession(data.tokens.access.token, data.tokens.refresh.token);
+      router.replace("/");
+    }
+  };
 
-
-                    </div>
-                    <Link href="/update-password" className='mt-5 block'>
-                        <button className='cursor-pointer w-full p-2 bg-green-400 font-semibold text-white rounded-md'>Verify</button>
-                    </Link>
-                </div>
-            </div>
-        </div >
-    );
+  return (
+    <>
+      <h1 className="text-center text-3xl font-semibold">Check your email</h1>
+      <p className="text-center text-gray-700">
+        We sent a {CODE_LENGTH}-digit code to <strong className="break-words">{email}</strong>
+      </p>
+      {error && <Alert>{getErrorMessage(error)}</Alert>}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <OTPInput
+          value={code}
+          onChange={setCode}
+          numInputs={CODE_LENGTH}
+          inputType="tel"
+          shouldAutoFocus
+          containerStyle={{ justifyContent: "space-between" }}
+          renderInput={(props) => (
+            <input
+              {...props}
+              style={undefined}
+              className="h-12 w-11 rounded-md border border-gray-500 bg-white text-center text-xl"
+            />
+          )}
+        />
+        <SubmitButton label="Verify" isLoading={isLoading} disabled={code.length < CODE_LENGTH} />
+      </form>
+    </>
+  );
 }
-
-export default Page;

@@ -1,68 +1,49 @@
-'use client'
-import Logo from "@/Components/Common/Logo";
-import { useState } from 'react';
-import Link from 'next/link';
+"use client";
+import type { FormEvent } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import Alert from "@/Components/Form/Alert";
+import PasswordField from "@/Components/Form/PasswordField";
+import SubmitButton from "@/Components/Form/SubmitButton";
+import TextField from "@/Components/Form/TextField";
+import { useLoginMutation } from "@/redux/features/auth/authApi";
+import { getErrorMessage } from "@/utils/errors";
+import { getField, getSafePath } from "@/utils/forms";
+import { saveSession } from "@/utils/session";
 
-const Page = () => {
-    // State to toggle password visibility
-    const [showPassword, setShowPassword] = useState(false);
+export default function LoginPage() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [login, { isLoading, error }] = useLoginMutation();
 
-    // Function to toggle password visibility
-    const togglePassword = () => {
-        setShowPassword(prevState => !prevState);
-    };
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { data } = await login({ email: getField(form, "email"), password: getField(form, "password") });
+    if (data) {
+      saveSession(data.tokens.access.token, data.tokens.refresh.token);
+      router.replace(getSafePath(params.get("next")));
+    }
+  };
 
-    return (
-        <div className='h-screen bg-gradient-to-b from-[#f9f5ff] to-[#b6a7ca]'>
-             <div className="pt-10 text-center text-brand md:pl-10 md:text-left"><Logo /></div>
-            <div className='flex justify-center mt-20'>
-                <div className='min-w-80'>
-                    <h2 className='text-3xl font-medium text-center'>Login</h2>
-                    <div className='mt-5'>
-                        <label className='font-semibold' htmlFor="email">Email</label>
-                        <input
-                            placeholder='Enter your email'
-                            className='mt-2 w-full p-2 border border-green-400 rounded-md focus:outline-0 ring-0 bg-white'
-                            type="email"
-                            name="email"
-                            id="email"
-                        />
-                    </div>
-                    <div className='mt-5'>
-                        <label className='font-semibold' htmlFor="password">Password</label>
-                        <div className='relative'>
-                            <input
-                                placeholder='Enter your password'
-                                className='mt-2 w-full p-2 border border-green-400 rounded-md focus:outline-0 ring-0 bg-white'
-                                type={showPassword ? "text" : "password"} // Toggle password visibility
-                                name="password"
-                                id="password"
-                            />
-                            {/* Show/Hide Password Icon */}
-                            <button
-                                type="button"
-                                onClick={togglePassword}
-                                className='absolute cursor-pointer right-3 top-[30px] transform -translate-y-1/2 text-gray-500'
-                            >
-                                {!showPassword ? '🙈' : '👁️'}
-                            </button>
-                        </div>
-                    </div>
-                    <div className='flex justify-between items-center my-5'>
-                        <label className='' htmlFor="remember">
-                            <input className='' type="checkbox" name="remember" id="remember" />
-                            <span className='ml-2 text-gray-600'>Remember me</span>
-                        </label>
-                        <Link className='text-blue-600 text-sm' href="/forgot-password">Forgot Password</Link>
-                    </div>
-                    <div className='mt-5'>
-                        <button className='cursor-pointer w-full p-2 bg-green-400 font-semibold text-white rounded-md'>Login</button>
-                    </div>
-                    <p className='text-center mt-5 text-gray-600'>Don&apos;t have an account? <Link className='text-blue-600' href="/signup-step" >Sign Up</Link></p>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-export default Page;
+  return (
+    <>
+      <h1 className="text-center text-3xl font-semibold">Log in</h1>
+      {params.get("reset") && <Alert type="success">Your password is changed. Please log in.</Alert>}
+      {error && <Alert>{getErrorMessage(error)}</Alert>}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <TextField label="Email" name="email" type="email" autoComplete="email" />
+        <PasswordField />
+        <SubmitButton label="Log in" isLoading={isLoading} />
+      </form>
+      <div className="flex justify-between">
+        <Link href="/forgot-password" className="text-blue-800 underline">
+          Forgot password?
+        </Link>
+        <Link href="/signup-step" className="text-blue-800 underline">
+          Create an account
+        </Link>
+      </div>
+    </>
+  );
+}
