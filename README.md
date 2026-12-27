@@ -29,6 +29,7 @@ npm run dev                   # http://localhost:3333
 | `src/app/(auth)`     | Login, sign up, password reset  |
 | `src/app/(main)`     | The pages with header and footer |
 | `src/Components`     | Shared components               |
+| `src/hooks`          | The live seat map               |
 | `src/redux/features` | The API calls, one file per topic |
 
 ## Sign-in
@@ -40,3 +41,13 @@ one with the refresh token and repeats the request.
 The trade-off: a script that is injected into the page could read the tokens. React escapes all text and the app loads no
 scripts from other sites, which lowers that risk. An `httpOnly` cookie would be safer, but needs CSRF protection and
 the same site for both apps.
+
+## Live seat map
+
+The seat map is loaded over HTTP together with a version number, and every WebSocket message carries the next number.
+
+- The next number is one higher: the change is applied to the map.
+- The number is higher than that, or higher after a reconnect: messages were missed, so the whole map is loaded again.
+
+Long rows scroll sideways on a phone, so a seat stays big enough to tap. With the keyboard, Tab goes to the map and the
+arrow keys, Home and End move between the seats. Every seat state has its own icon, not only a colour.
