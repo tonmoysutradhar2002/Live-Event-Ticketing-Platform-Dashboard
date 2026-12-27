@@ -42,6 +42,14 @@ The trade-off: a script that is injected into the page could read the tokens. Re
 scripts from other sites, which lowers that risk. An `httpOnly` cookie would be safer, but needs CSRF protection and
 the same site for both apps.
 
+## Hold and payment
+
+- "Hold seats" sends an `Idempotency-Key`. Trying again with the same seats sends the same key, so a lost answer cannot
+  make a second hold.
+- The countdown uses the time of the server, not the clock of the computer, and is still right after a refresh.
+- The booking page asks the backend every 2 seconds until the payment and the tickets are confirmed. Coming back from the
+  payment page does not mean that the booking is paid; only the backend decides that.
+
 ## Live seat map
 
 The seat map is loaded over HTTP together with a version number, and every WebSocket message carries the next number.
