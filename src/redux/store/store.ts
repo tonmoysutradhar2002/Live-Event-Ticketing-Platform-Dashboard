@@ -8,4 +8,6 @@ const store = configureStore({
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(apiSlice.middleware),
 });
 
+export type AppDispatch = typeof store.dispatch;
+
 export default store;
