@@ -52,6 +52,12 @@ the same site for both apps.
 - "Cancel seats" shows the refund of every seat before the customer confirms. The amounts are loaded again when the form
   opens, because the refund gets smaller as the event comes closer. The backend calculates the final refund.
 
+## Sales page
+
+An organizer opens an event and sees its sales: revenue per day, seats sold per section, payment problems and the booking
+list with search. The days are business days in Dhaka. The chart has a table with the same numbers, for keyboards and
+screen readers. Only the backend decides who may see it: customers get 403, other organizers 404.
+
 ## Live seat map
 
 The seat map is loaded over HTTP together with a version number, and every WebSocket message carries the next number.
